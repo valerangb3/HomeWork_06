@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import io.reactivex.Flowable
+import io.reactivex.Observable
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
@@ -28,15 +29,13 @@ class CatsViewModel(
     val catsLiveData: LiveData<Result> = _catsLiveData
 
     fun getFacts() {
-        //compositeDisposable.
         compositeDisposable.add(
-            Flowable.interval(2, TimeUnit.SECONDS)
+            Observable.interval(2, TimeUnit.SECONDS)
                 .flatMapSingle {
                     catsService.getCatFact()
                         .subscribeOn(Schedulers.io())
                         .onErrorResumeNext {
-                            //TODO: посмотреть разницу между onErrorResumeNext и onError
-                            Single.error(it)
+                            localCatFactsGenerator.generateCatFact()
                         }
                 }
                 .observeOn(AndroidSchedulers.mainThread())
@@ -59,7 +58,7 @@ class CatsViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        compositeDisposable.dispose()
+        compositeDisposable.clear()
     }
 }
 
