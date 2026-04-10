@@ -5,9 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import io.reactivex.Flowable
 import io.reactivex.Observable
-import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.schedulers.Schedulers
@@ -39,13 +37,14 @@ class CatsViewModel(
                         }
                 }
                 .observeOn(AndroidSchedulers.mainThread())
+                .distinctUntilChanged()
                 .subscribe(
                     { fact ->
                         _catsLiveData.value = Success(fact)
                     },
                     { error ->
                         if (error is HttpException) {
-                            Error(
+                            _catsLiveData.value = Error(
                                 error.response()?.errorBody()?.string() ?: defaultErrorText
                             )
                         } else {
